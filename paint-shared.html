@@ -157,6 +157,14 @@
     <button class="tool-btn" id="btnSticker">Sticker</button>
     <button class="tool-btn" id="btnPasteUp">Paste-Up</button>
     <button class="tool-btn" id="btnAdvertise">Advertise</button>
+    <span style="position:relative;display:inline-block;">
+        <button class="tool-btn" id="btnSecret">?</button>
+        <form id="pwForm" style="display:none;position:absolute;top:100%;left:0;z-index:50;background:#fff;border:1px solid #333;padding:2px;white-space:nowrap;">
+            <input type="password" id="pwInput" autocomplete="off" style="width:70px;font-size:11px;padding:1px;">
+            <button type="submit" style="font-size:11px;padding:1px 4px;">Unlock</button>
+        </form>
+        <span id="pwMsg" style="display:none;position:absolute;top:100%;left:0;z-index:50;background:#fff;border:1px solid #333;padding:2px 4px;font-size:11px;white-space:nowrap;">if you know, you know, and you don't yet, sorry boss...</span>
+    </span>
 
     <span id="colorSwatches">
         <span class="color-swatch active-swatch" data-color="#4a4a4a" style="background:#4a4a4a;" title="Charcoal"></span>
@@ -415,7 +423,7 @@
     });
 
     // All tool button ids
-    const toolBtns = ['btnBrush', 'btnBrownBuff', 'btnGreyBuff', 'btnSticker', 'btnPasteUp', 'btnAdvertise', 'btnEraser', 'btnScraper'];
+    const toolBtns = ['btnBrush', 'btnBrownBuff', 'btnGreyBuff', 'btnSticker', 'btnPasteUp', 'btnAdvertise', 'btnSecret', 'btnEraser', 'btnScraper'];
 
     function switchTool(t) {
         tool = t;
@@ -430,6 +438,7 @@
             sticker: 'btnSticker',
             pasteup: 'btnPasteUp',
             advertise: 'btnAdvertise',
+            secret: 'btnSecret',
             eraser: 'btnEraser',
             scraper: 'btnScraper'
         }[t];
@@ -459,6 +468,33 @@
     document.getElementById('btnSticker').addEventListener('click', () => switchTool('sticker'));
     document.getElementById('btnPasteUp').addEventListener('click', () => switchTool('pasteup'));
     document.getElementById('btnAdvertise').addEventListener('click', () => switchTool('advertise'));
+    const btnSecret = document.getElementById('btnSecret');
+    const pwForm = document.getElementById('pwForm');
+    const pwInput = document.getElementById('pwInput');
+    const pwMsg = document.getElementById('pwMsg');
+    const SECRET_LETTERS = ['D', 'O', 'O', 'F', 'U', 'S'];
+    let secretUnlocked = false, secretIdx = 0, pwMsgTimer = null;
+    btnSecret.addEventListener('click', () => {
+        if (secretUnlocked) { switchTool('secret'); return; }
+        pwMsg.style.display = 'none';
+        pwForm.style.display = '';
+        pwInput.value = '';
+        pwInput.focus();
+    });
+    pwForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const ok = pwInput.value === 'DOOFUS';
+        pwForm.style.display = 'none';
+        if (ok) {
+            secretUnlocked = true;
+            btnSecret.textContent = ' (■_■*)';
+            switchTool('secret');
+        } else {
+            pwMsg.style.display = '';
+            clearTimeout(pwMsgTimer);
+            pwMsgTimer = setTimeout(() => { pwMsg.style.display = 'none'; }, 2500);
+        }
+    });
     document.getElementById('btnEraser').addEventListener('click', () => switchTool('eraser'));
     document.getElementById('btnScraper').addEventListener('click', () => switchTool('scraper'));
 
@@ -574,6 +610,21 @@
         if (!painting) return;
         e.preventDefault();
         const pos = getPos(e);
+
+        if (tool === 'secret') {
+            if (e.type === 'mousemove' || e.type === 'touchmove') return;
+            ctx.save();
+            ctx.fillStyle = '#11FF00';
+            ctx.font = 'bold 8px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(SECRET_LETTERS[secretIdx], pos.x, pos.y);
+            ctx.restore();
+            secretIdx = (secretIdx + 1) % SECRET_LETTERS.length;
+            painting = false;
+            saveSnapshot();
+            return;
+        }
 
         if (tool === 'sticker' || tool === 'pasteup' || tool === 'advertise') {
             // One stamp per click (not per mouse move)
