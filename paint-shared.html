@@ -190,6 +190,26 @@
     const canvas = document.getElementById('drawCanvas');
     const ctx = canvas.getContext('2d');
 
+    const backgrounds = [
+        'canvas-background.png', 'canvas-background-02.png', 'canvas-background-03.png',
+        'canvas-background-04.png', 'canvas-background-05.png'
+    ];
+    const week = 7 * 24 * 60 * 60 * 1000;
+    const firstWeek = Date.parse('2026-11-29T07:00:00+10:00'); // Sunday 7am AEST
+    let backgroundTimer;
+    function updateBackground() {
+        const now = Date.now();
+        const weeks = Math.floor((now - firstWeek) / week);
+        const index = ((weeks % backgrounds.length) + backgrounds.length) % backgrounds.length;
+        document.getElementById('canvas-wrapper').style.backgroundImage = `url('${backgrounds[index]}')`;
+        clearTimeout(backgroundTimer);
+        backgroundTimer = setTimeout(updateBackground, firstWeek + (weeks + 1) * week - now);
+    }
+    updateBackground();
+    document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) updateBackground();
+    });
+
     // URL of the Cloudflare Worker endpoint. Use '/artwork' if the Worker is routed
     // on the same domain as this page, otherwise the full workers.dev URL, e.g.
     // 'https://usrn-artwork.YOURNAME.workers.dev/artwork'
