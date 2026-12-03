@@ -112,7 +112,7 @@
         table {
             width: 100%;
             border-collapse: collapse;
-            font-size: 10px;
+            font-size: 12px;
             background-color: transparent;
         }
 
@@ -164,14 +164,14 @@
             padding: 4px 8px;
             border-radius: 4px;
             color: #888;
-            font-size: 12px;
+            font-size: 14px;
             font-weight: bold;
             margin-right: 5px;
             margin-bottom: 3px;
         }
 
         .participation-cell {
-            font-size: 12px;
+            font-size: 14px;
             color: #aaa;
         }
 
@@ -179,38 +179,7 @@
             text-align: center;
             padding: 30px;
             color: #888;
-            font-size: 16px;
-        }
-
-        .pagination {
-            position: sticky;
-            bottom: 0;
-            z-index: 10;
-            background-color: #191919;
-            padding: 10px 0;
-            margin-top: 20px;
-            display: flex;
-            justify-content: center;
-            gap: 5px;
-            flex-wrap: wrap;
-        }
-
-        .pagination button {
-            padding: 6px 10px;
-            background-color: #2a2a2a;
-            color: #e0e0e0;
-            border: 1px solid #444;
-        }
-
-        .pagination button.active {
-            background-color: #666666;
-            color: white;
-            border-color: #666666;
-        }
-
-        .pagination button:hover {
-            background-color: #666666;
-            color: white;
+            font-size: 18px;
         }
 
         .back-link {
@@ -279,7 +248,7 @@
             td {
                 padding: 4px 8px;
                 border-bottom: none;
-                font-size: 13px;
+                font-size: 15px;
                 display: flex;
                 align-items: flex-start;
                 gap: 6px;
@@ -291,13 +260,13 @@
                 color: #666666;
                 min-width: 80px;
                 flex-shrink: 0;
-                font-size: 11px;
+                font-size: 13px;
                 text-transform: uppercase;
                 padding-top: 2px;
             }
 
             .theme-badge {
-                font-size: 11px;
+                font-size: 13px;
                 padding: 3px 6px;
             }
 
@@ -305,10 +274,6 @@
                 font-size: 13px;
             }
 
-            .pagination button {
-                padding: 8px 12px;
-                font-size: 14px;
-            }
         }
     </style>
 </head>
@@ -353,7 +318,7 @@
             <thead>
                 <tr>
                     <th class="sortable">Name</th>
-                    <th>Relevant Focus</th>
+                    <th>Focus</th>
                     <th>Themes</th>
                     <th class="sortable">Location</th>
                     <th>Geographical Focus</th>
@@ -366,15 +331,11 @@
             </tbody>
         </table>
     </div>
-
-    <div class="pagination" id="pagination"></div>
 </div>
 
 <script>
     let allData = [];
     let filteredData = [];
-    let currentPage = 1;
-    const rowsPerPage = 5;
 
     // Theme name -> badge colour (themes are listed in data.json under "themes")
     const themeColors = {
@@ -478,7 +439,6 @@
     }
 
     function applyFilters() {
-        currentPage = 1;
         const searchTerm = document.getElementById('searchInput').value.toLowerCase();
         const participationFilter = document.getElementById('participationFilter').value;
         const themeFilter = document.getElementById('themeFilter').value;
@@ -519,55 +479,29 @@
 
     function renderTable() {
         const tbody = document.getElementById('tableBody');
-        const start = (currentPage - 1) * rowsPerPage;
-        const end = start + rowsPerPage;
-        const pageData = filteredData.slice(start, end);
 
-        if (pageData.length === 0) {
+        if (filteredData.length === 0) {
             tbody.innerHTML = '<tr><td colspan="7" class="no-results">No results found. Try adjusting your filters.</td></tr>';
             document.getElementById('resultCount').textContent = '0 results';
-            document.getElementById('pagination').innerHTML = '';
             return;
         }
 
-        tbody.innerHTML = pageData.map(person => `
+        tbody.innerHTML = filteredData.map(person => `
             <tr>
                 <td data-label="Name"><strong>${escapeHtml(person.name)}</strong></td>
-                <td data-label="Relevant Focus">${person['relevant focus'] ? escapeHtml(person['relevant focus']) : '—'}</td>
+                <td data-label="Focus">${person['relevant focus'] ? escapeHtml(person['relevant focus']) : '—'}</td>
                 <td data-label="Themes">
                     ${asArray(person.themes).length > 0 ? asArray(person.themes).map(theme => `<span class="theme-badge" style="background-color: ${themeColors[theme] || DEFAULT_THEME_COLOR}">${escapeHtml(theme)}</span>`).join('') : '—'}
                 </td>
                 <td data-label="Location">${person.location ? escapeHtml(person.location) : 'Unknown'}</td>
                 <td data-label="Geographical Focus">${asArray(person['geographical focus']).length > 0 ? escapeHtml(asArray(person['geographical focus']).join(', ')) : '—'}</td>
                 <td data-label="Participation" class="participation-cell">${asArray(person.participation).length > 0 ? escapeHtml(asArray(person.participation).join(', ')) : '—'}</td>
-                <td data-label="Definition">${person.definition ? escapeHtml(person.definition) : '—'}</td>
+                <td data-label="Definition">${person.definition ? escapeHtml(person.definition) : 'This person continues to search for their definition of urban surfaces'}</td>
             </tr>
         `).join('');
 
         document.getElementById('resultCount').textContent =
-            `Showing ${start + 1}–${Math.min(end, filteredData.length)} of ${filteredData.length} results`;
-        renderPagination();
-    }
-
-    function renderPagination() {
-        const totalPages = Math.ceil(filteredData.length / rowsPerPage);
-        const paginationDiv = document.getElementById('pagination');
-
-        if (totalPages <= 1) {
-            paginationDiv.innerHTML = '';
-            return;
-        }
-
-        let html = '';
-        for (let i = 1; i <= totalPages; i++) {
-            html += `<button class="${i === currentPage ? 'active' : ''}" onclick="goToPage(${i})">${i}</button>`;
-        }
-        paginationDiv.innerHTML = html;
-    }
-
-    function goToPage(page) {
-        currentPage = page;
-        renderTable();
+            `Showing all ${filteredData.length} results`;
     }
 
     function resetFilters() {
@@ -575,7 +509,6 @@
         document.getElementById('participationFilter').value = '';
         document.getElementById('themeFilter').value = '';
         document.getElementById('locationFilter').value = '';
-        currentPage = 1;
         filteredData = [...allData];
         renderTable();
     }
