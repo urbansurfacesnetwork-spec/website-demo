@@ -88,25 +88,25 @@
             color: #fff;
             border: 1px solid #aaa;
             border-radius: 0;
-            background: #997dec;
+            background: #888;
             cursor: pointer;
             transition: background 0.15s;
         }
 
         .tool-btn:hover {
-            background: #7d5ecc;
+            background: #666;
         }
 
         .tool-btn.active {
-            background: #997dec;
+            background: #aaa;
             color: #000;
-            border-color: #997dec;
+            border-color: #aaa;
         }
 
         .tool-btn.active-buff {
-            background: #997dec;
+            background: #aaa;
             color: #000;
-            border-color: #997dec;
+            border-color: #aaa;
         }
 
         .tool-btn:disabled {
@@ -161,9 +161,9 @@
         <button class="tool-btn" id="btnSecret">?</button>
         <form id="pwForm" style="display:none;position:absolute;top:100%;left:0;z-index:50;background:#fff;border:1px solid #333;padding:2px;white-space:nowrap;">
             <input type="password" id="pwInput" autocomplete="off" style="width:70px;font-size:11px;padding:1px;">
-            <button type="submit" style="font-size:11px;padding:1px 4px;">Unlock</button>
+            <button type="submit" style="font-family:inherit;font-size:11px;padding:1px 4px;">Unlock</button>
         </form>
-        <span id="pwMsg" style="display:none;position:absolute;top:100%;left:0;z-index:50;background:#fff;border:1px solid #333;padding:2px 4px;font-size:11px;white-space:nowrap;">if you know, you know, and you don't yet, sorry boss...</span>
+        <span id="pwMsg" style="display:none;position:absolute;top:100%;left:0;z-index:50;background:#fff;color:#000;border:1px solid #333;padding:2px 4px;font-size:11px;white-space:nowrap;">if you know, you know, and you don't yet, sorry boss...</span>
     </span>
 
     <span id="colorSwatches">
@@ -615,12 +615,12 @@
             if (e.type === 'mousemove' || e.type === 'touchmove') return;
             ctx.save();
             ctx.fillStyle = '#11FF00';
-            ctx.font = 'bold 8px sans-serif';
+            ctx.font = (secretIdx + 1) % 7 === 0 ? 'bold 40pt sans-serif' : 'bold 8px sans-serif';
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
-            ctx.fillText(SECRET_LETTERS[secretIdx], pos.x, pos.y);
+            ctx.fillText(SECRET_LETTERS[secretIdx % SECRET_LETTERS.length], pos.x, pos.y);
             ctx.restore();
-            secretIdx = (secretIdx + 1) % SECRET_LETTERS.length;
+            secretIdx++;
             painting = false;
             saveSnapshot();
             return;
